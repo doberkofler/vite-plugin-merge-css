@@ -40,4 +40,4 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
-      - run: pnpm run ci
+      - run: pnpm run verify
