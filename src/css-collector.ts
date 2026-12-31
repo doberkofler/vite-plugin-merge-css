@@ -47,9 +47,11 @@ export type ViteOutputChunk = {
 
 type OutputAssetLike = {
 	type: 'asset';
+	fileName: string;
+	source: string | Uint8Array;
 };
 
-export type OutputBundleLike = Record<string, Rollup.OutputAsset | Rollup.OutputChunk | ViteOutputChunk | OutputAssetLike>;
+export type OutputBundleLike = Record<string, Rollup.OutputChunk | ViteOutputChunk | OutputAssetLike>;
 
 /**
  * Type definition for the CSS collector instance

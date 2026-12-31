@@ -53,6 +53,7 @@ const callGenerateBundle = async (plugin: vite.Plugin, context: BundleHookContex
 describe('vite-plugin-merge-css', () => {
 	it('configures plugin with post enforcement', () => {
 		expect.assertions(1);
+
 		const plugin = createVitePluginMergeCss();
 
 		expect(plugin.enforce).toBe('post');
@@ -60,6 +61,7 @@ describe('vite-plugin-merge-css', () => {
 
 	it('transforms code that does not need the plugin', async () => {
 		expect.assertions(1);
+
 		const {srcDir, outDir} = await createTempBuildDir();
 
 		const inputFile = path.resolve(path.join(srcDir, 'input.ts'));
@@ -72,6 +74,7 @@ describe('vite-plugin-merge-css', () => {
 
 	it('includes shared css for each entry when imports are deduplicated', async () => {
 		expect.assertions(2);
+
 		const {srcDir, outDir} = await createTempBuildDir();
 
 		const sharedCss = path.join(srcDir, 'shared.css');
@@ -92,6 +95,7 @@ describe('vite-plugin-merge-css', () => {
 
 	it('transforms code from example', async () => {
 		expect.assertions(5);
+
 		const {outDir} = await createTempBuildDir();
 		await buildFixture(
 			{
@@ -102,19 +106,25 @@ describe('vite-plugin-merge-css', () => {
 		);
 
 		await expect(fs.readFile(path.join(outDir, 'page_a.js'), 'utf8')).resolves.toContain('document.getElementById');
+
 		const pageACss = await fs.readFile(path.join(outDir, 'page_a.css'), 'utf8');
+
 		expect(pageACss).toContain('background: white; /* white background */');
 
 		await expect(fs.readFile(path.join(outDir, 'page_b.js'), 'utf8')).resolves.toContain('document.getElementById');
+
 		const pageBCss = await fs.readFile(path.join(outDir, 'page_b.css'), 'utf8');
+
 		expect(pageBCss).toContain('background: grey; /* grey background */');
 
 		const clockStyle: unknown = expect.stringContaining('color: lightgray; /* clock has lightgrey color */');
+
 		expect([pageACss, pageBCss]).toStrictEqual([clockStyle, clockStyle]);
 	});
 
 	it('handles missing css asset', async () => {
 		expect.assertions(2);
+
 		const plugin = createVitePluginMergeCss();
 		const warnSpy = vi.fn<(warning: string) => void>();
 		const emitSpy = vi.fn<BundleHookContext['emitFile']>(() => 'css-asset');
@@ -147,7 +157,9 @@ describe('vite-plugin-merge-css', () => {
 		await callGenerateBundle(plugin, {warn: warnSpy, emitFile: emitSpy}, bundle);
 
 		expect(warnSpy).toHaveBeenCalledWith('CSS file "missing.css" referenced but not found in bundle');
+
 		const emittedCss: unknown = expect.stringContaining('/* vide-plugin-merge-css generated on');
+
 		expect(emitSpy).toHaveBeenCalledWith({
 			type: 'asset',
 			fileName: 'entry.css',
@@ -157,6 +169,7 @@ describe('vite-plugin-merge-css', () => {
 
 	it('warns when referenced css output is a chunk', async () => {
 		expect.assertions(2);
+
 		const plugin = createVitePluginMergeCss();
 		const warnSpy = vi.fn<(warning: string) => void>();
 		const emitSpy = vi.fn<BundleHookContext['emitFile']>(() => 'css-asset');
@@ -206,7 +219,9 @@ describe('vite-plugin-merge-css', () => {
 		await callGenerateBundle(plugin, {warn: warnSpy, emitFile: emitSpy}, bundle);
 
 		expect(warnSpy).toHaveBeenCalledWith('CSS file "styles.css" referenced but not found in bundle');
+
 		const emittedCss: unknown = expect.stringContaining('/* vide-plugin-merge-css generated on');
+
 		expect(emitSpy).toHaveBeenCalledWith({
 			type: 'asset',
 			fileName: 'entry.css',

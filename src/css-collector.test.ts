@@ -39,26 +39,33 @@ const createEntryChunk = (options: {name: string; viteMetadata?: ViteMetadata; i
 describe('createCssCollector', () => {
 	it('no css file', () => {
 		expect.assertions(3);
+
 		const cssCollector = createCssCollector();
 		const entryChunk = createEntryChunk({name: 'file'});
+
 		expect(cssCollector.getCacheSize()).toBe(0);
+
 		const cssFiles = cssCollector.getCssFilesForChunk(entryChunk, {});
+
 		expect(cssFiles).toStrictEqual([]);
 		expect(cssCollector.getCacheSize()).toBe(1);
 	});
 
 	it('import local css file', () => {
 		expect.assertions(2);
+
 		const cssCollector = createCssCollector();
 		const entryChunk = createEntryChunk({name: 'file', viteMetadata: createViteMetadata(['file.css'], [])});
 
 		const cssFiles = cssCollector.getCssFilesForChunk(entryChunk, {});
+
 		expect(cssFiles).toStrictEqual(['file.css']);
 		expect(cssCollector.getCacheSize()).toBe(1);
 	});
 
 	it('import local css file and css file in import', () => {
 		expect.assertions(2);
+
 		const cssCollector = createCssCollector();
 		const entryChunk = createEntryChunk({name: 'file', viteMetadata: createViteMetadata(['file.css'], []), imports: ['lib']});
 		const bundle: OutputBundleLike = {
@@ -66,12 +73,14 @@ describe('createCssCollector', () => {
 		};
 
 		const cssFiles = cssCollector.getCssFilesForChunk(entryChunk, bundle);
+
 		expect(cssFiles).toStrictEqual(['lib.css', 'file.css']);
 		expect(cssCollector.getCacheSize()).toBe(2);
 	});
 
 	it('invalid import', () => {
 		expect.assertions(1);
+
 		const cssCollector = createCssCollector();
 		const entryChunk = createEntryChunk({name: 'file', viteMetadata: createViteMetadata(['file.css'], []), imports: ['lib']});
 
@@ -82,6 +91,7 @@ describe('createCssCollector', () => {
 
 	it('invalid chunk', () => {
 		expect.assertions(1);
+
 		const cssCollector = createCssCollector();
 		const invalidMetadata = createViteMetadata([], []);
 		Reflect.set(invalidMetadata, 'importedCss', ['file.css']);
@@ -98,6 +108,7 @@ describe('createCssCollector', () => {
 
 	it('circular dependency', () => {
 		expect.assertions(1);
+
 		const cssCollector = createCssCollector();
 		const chunkA = createEntryChunk({name: 'chunkA', imports: ['chunkB.js']});
 		const chunkB = createEntryChunk({name: 'chunkB', imports: ['chunkA.js']});
@@ -107,11 +118,13 @@ describe('createCssCollector', () => {
 		};
 
 		const cssFiles = cssCollector.getCssFilesForChunk(chunkA, bundle);
+
 		expect(cssFiles).toStrictEqual([]);
 	});
 
 	it('duplicate css across shared imports', () => {
 		expect.assertions(1);
+
 		const cssCollector = createCssCollector();
 		const shared = createEntryChunk({name: 'shared', viteMetadata: createViteMetadata(['shared.css'], [])});
 		const libA = createEntryChunk({name: 'libA', viteMetadata: createViteMetadata(['shared.css'], []), imports: ['shared.js']});
@@ -126,11 +139,13 @@ describe('createCssCollector', () => {
 		};
 
 		const cssFiles = cssCollector.getCssFilesForChunk(entry, bundle);
+
 		expect(cssFiles).toStrictEqual(['shared.css']);
 	});
 
 	it('includes shared chunk own css when chunk is cached', () => {
 		expect.assertions(2);
+
 		const cssCollector = createCssCollector();
 		const dep = createEntryChunk({name: 'dep', viteMetadata: createViteMetadata(['dep.css'], [])});
 		const shared = createEntryChunk({name: 'shared', viteMetadata: createViteMetadata(['shared.css'], []), imports: ['dep.js']});
@@ -145,14 +160,17 @@ describe('createCssCollector', () => {
 		};
 
 		const cssFilesEntryA = cssCollector.getCssFilesForChunk(entryA, bundle);
+
 		expect(cssFilesEntryA).toStrictEqual(['dep.css', 'shared.css']);
 
 		const cssFilesEntryB = cssCollector.getCssFilesForChunk(entryB, bundle);
+
 		expect(cssFilesEntryB).toStrictEqual(['dep.css', 'shared.css']);
 	});
 
 	it('includes css from shared dependency regardless of prior traversal order', () => {
 		expect.assertions(2);
+
 		const cssCollector = createCssCollector();
 		const x = createEntryChunk({name: 'x', viteMetadata: createViteMetadata(['x.css'], [])});
 		const a = createEntryChunk({name: 'a', imports: ['x.js']});
@@ -169,14 +187,17 @@ describe('createCssCollector', () => {
 		};
 
 		const cssFilesEntry1 = cssCollector.getCssFilesForChunk(entry1, bundle);
+
 		expect(cssFilesEntry1).toStrictEqual(['x.css', 'b.css']);
 
 		const cssFilesEntry2 = cssCollector.getCssFilesForChunk(entry2, bundle);
+
 		expect(cssFilesEntry2).toStrictEqual(['x.css', 'b.css']);
 	});
 
 	it('cached result with seen css', () => {
 		expect.assertions(1);
+
 		const cssCollector = createCssCollector();
 		const lib = createEntryChunk({name: 'lib', viteMetadata: createViteMetadata(['common.css'], [])});
 		const entry = createEntryChunk({name: 'entry', imports: ['lib.js']});
@@ -192,20 +213,24 @@ describe('createCssCollector', () => {
 		// Second call should use cache and respect seenCss
 		const seenCss = new Set(['common.css']);
 		const cssFiles = cssCollector.getCssFilesForChunk(entry, bundle, new Set(), seenCss);
+
 		expect(cssFiles).toStrictEqual([]);
 	});
 
 	it('returns empty list when chunk is already seen in caller context', () => {
 		expect.assertions(1);
+
 		const cssCollector = createCssCollector();
 		const entry = createEntryChunk({name: 'entry', viteMetadata: createViteMetadata(['entry.css'], [])});
 
 		const cssFiles = cssCollector.getCssFilesForChunk(entry, {}, new Set(['entry.js']));
+
 		expect(cssFiles).toStrictEqual([]);
 	});
 
 	it('handles imports without css', () => {
 		expect.assertions(1);
+
 		const cssCollector = createCssCollector();
 		const entry = createEntryChunk({name: 'entry', imports: ['no-css.js']});
 		const bundle: OutputBundleLike = {
@@ -213,11 +238,13 @@ describe('createCssCollector', () => {
 		};
 
 		const cssFiles = cssCollector.getCssFilesForChunk(entry, bundle);
+
 		expect(cssFiles).toStrictEqual([]);
 	});
 
 	it('ignores imported bundle entries that are not chunks', () => {
 		expect.assertions(1);
+
 		const cssCollector = createCssCollector();
 		const entry = createEntryChunk({name: 'entry', imports: ['asset.dat']});
 		const bundle: OutputBundleLike = {
@@ -229,16 +256,21 @@ describe('createCssCollector', () => {
 		};
 
 		const cssFiles = cssCollector.getCssFilesForChunk(entry, bundle);
+
 		expect(cssFiles).toStrictEqual([]);
 	});
 
 	it('clears cache', () => {
 		expect.assertions(2);
+
 		const cssCollector = createCssCollector();
 		const entry = createEntryChunk({name: 'entry'});
 		cssCollector.getCssFilesForChunk(entry, {});
+
 		expect(cssCollector.getCacheSize()).toBe(1);
+
 		cssCollector.clearCache();
+
 		expect(cssCollector.getCacheSize()).toBe(0);
 	});
 });

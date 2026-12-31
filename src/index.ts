@@ -17,7 +17,7 @@ const VitePluginMergeCss = (): Plugin => {
 		apply: 'build',
 		enforce: 'post',
 
-		generateBundle(_options, bundle) {
+		generateBundle(_options, bundle): void {
 			const startTime = Date.now();
 
 			// Find all entry chunks
